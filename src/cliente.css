@@ -14,7 +14,7 @@
 .portada-cli__texto { position: relative; padding: 0 clamp(20px, 7vw, 120px); max-width: 860px; }
 .portada-cli__local { font: 600 1rem var(--texto); letter-spacing: .08em; text-transform: uppercase; color: var(--mostaza); margin-bottom: 14px; }
 .portada-cli h1 { font-size: clamp(2.8rem, 1.6rem + 5vw, 6rem); line-height: .98; margin-bottom: 32px; }
-.portada-cli__palabra { display: inline-block; overflow: hidden; vertical-align: top; margin-right: .22em; padding-bottom: .06em; }
+.portada-cli__palabra { display: inline-block; overflow: hidden; vertical-align: top; margin-right: .22em; padding-bottom: .16em; margin-bottom: -.1em; }
 .portada-cli__palabra > span { display: inline-block; }
 .portada-cli__botones { display: flex; flex-wrap: wrap; gap: 14px; }
 .portada-cli__botones button { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #fff; color: var(--tinta); font-weight: 700; font-size: 1rem; cursor: pointer; }
