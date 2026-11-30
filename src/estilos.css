@@ -278,3 +278,12 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 /* Que nada del celular se salga por el ancho natural de los campos. */
 .telefono__pantalla { width: 100%; max-width: 400px; min-width: 0; }
 .telefono__pantalla input, .formulario input { width: 100%; min-width: 0; }
+
+/* El menú nunca es más ancho que su contenedor: la franja de categorías se desliza adentro. */
+.menu, .tomar > *, .cliente__cuerpo > * { min-width: 0; }
+.menu__platos { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.menu--compacto .menu__platos { grid-template-columns: minmax(0, 1fr); }
+.chip { white-space: nowrap; flex-shrink: 0; }
+.menu__categorias { scrollbar-width: none; }
+.menu__categorias::-webkit-scrollbar { display: none; }
+.barra__reiniciar { white-space: nowrap; }

@@ -46,8 +46,8 @@
 .categoria-cli__flecha { position: absolute; right: 18px; bottom: 18px; z-index: 1; width: 40px; height: 40px; border-radius: 50%; background: var(--mostaza); color: var(--tinta); display: grid; place-items: center; font-weight: 800; }
 
 /* Producto de la semana: la sección es alta para que el scroll arme la hamburguesa */
-.destacado { position: relative; height: 340vh; margin-top: 88px; background: var(--tinta); color: var(--crema); }
-.destacado__fijo { position: sticky; top: 56px; height: calc(100svh - 56px); display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 32px; padding: 0 clamp(20px, 6vw, 100px); overflow: hidden; }
+.destacado { position: relative; margin-top: 88px; background: var(--tinta); color: var(--crema); }
+.destacado__fijo { min-height: min(calc(100svh - 56px), 820px); display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 32px; padding: 64px clamp(20px, 6vw, 100px); overflow: hidden; }
 .destacado__etiqueta { color: var(--mostaza); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; margin-bottom: 10px; }
 .destacado h2 { font-size: clamp(2.6rem, 1.6rem + 4vw, 5.4rem); color: #fff; }
 .destacado__texto > p { max-width: 42ch; opacity: .85; font-size: 1.05rem; }
@@ -118,9 +118,8 @@
 .carrito-flotante { position: fixed; left: 50%; bottom: 18px; translate: -50% 0; z-index: 30; display: none; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--tinta); color: #fff; font-weight: 600; box-shadow: 0 12px 30px rgb(0 0 0 / .3); cursor: pointer; }
 
 @media (max-width: 980px) {
-  .destacado { height: 300vh; }
   .destacado__fijo { grid-template-columns: 1fr; align-content: center; gap: 8px; }
-  .destacado__escena { order: -1; height: 42vh; }
+  .destacado__escena { order: -1; height: 46vh; }
   .destacado__capas { display: none; }
   .bebidas__cuerpo { grid-template-columns: 1fr; }
   .carrito-flotante { display: inline-flex; }

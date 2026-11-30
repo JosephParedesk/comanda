@@ -1,6 +1,6 @@
 // El producto de la semana: la hamburguesa se arma capa por capa mientras el cliente baja.
-// La sección mide varias pantallas; adentro, la hamburguesa queda fija y cada tramo de scroll
-// deja caer un ingrediente. Con "reducir movimiento" se muestra ya armada.
+// La página nunca se detiene: el armado va desde que la sección asoma por abajo hasta que llega
+// al centro de la pantalla. Con "reducir movimiento" se muestra ya armada.
 import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { pesos } from "../../tienda.js";
@@ -21,11 +21,11 @@ const CAPAS = [
 export function Destacado({ plato, onAgregar }) {
   const ref = useRef(null);
   const reducir = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const progreso = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "center 0.5"] });
+  const progreso = useSpring(scrollYProgress, { stiffness: 200, damping: 28, restDelta: 0.001 });
   const [puestas, setPuestas] = useState(reducir ? CAPAS.length : 0);
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    if (!reducir) setPuestas(Math.min(CAPAS.length, Math.floor(v * 1.15 * CAPAS.length + 0.15)));
+  useMotionValueEvent(progreso, "change", (v) => {
+    if (!reducir) setPuestas(Math.min(CAPAS.length, Math.floor((v / 0.87) * CAPAS.length + 0.02)));
   });
   const completa = puestas >= CAPAS.length;
   if (!plato) return null;
