@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  cambiarConfig, guardarMesa, guardarPlato, guardarUsuario, quitarMesa, quitarPlato, quitarUsuario, useTienda,
+  cambiarConfig, guardarCupon, guardarMesa, guardarPlato, guardarUsuario, quitarMesa, quitarPlato, quitarUsuario, useTienda,
 } from "../tienda.js";
 
-const PESTANAS = ["Opciones", "Menú", "Mesas", "Perfiles"];
+const PESTANAS = ["Opciones", "Menú", "Mesas", "Perfiles", "Cupones"];
 const ROLES = {
   mesero: { nombre: "Mesero", vistas: "Mesero (celular) y Estación" },
   cocina: { nombre: "Cocina", vistas: "Cocina" },
@@ -32,6 +32,7 @@ export default function Admin() {
           {tab === "Menú" && <MenuAdmin s={s} />}
           {tab === "Mesas" && <MesasAdmin s={s} />}
           {tab === "Perfiles" && <Perfiles s={s} />}
+          {tab === "Cupones" && <Cupones s={s} />}
         </motion.div>
       </AnimatePresence>
     </div>
@@ -172,6 +173,37 @@ function Perfiles({ s }) {
         <button className="boton" type="submit">Agregar persona</button>
       </form>
       <p className="pista">Los meseros nuevos aparecen de una vez en el celular para entrar con su PIN.</p>
+    </div>
+  );
+}
+
+function Cupones({ s }) {
+  const [nuevo, setNuevo] = useState({ codigo: "", tipo: "porcentaje", valor: 10, descripcion: "" });
+  return (
+    <div>
+      <table className="tabla">
+        <thead><tr><th>Código</th><th>Descuento</th><th>Lo que ve el cliente</th><th>Activo</th></tr></thead>
+        <tbody>
+          {s.cupones.map((c) => (
+            <tr key={c.codigo}>
+              <td><strong>{c.codigo}</strong></td>
+              <td>{c.tipo === "domicilio" ? "Domicilio gratis" : `${c.valor}%`}</td>
+              <td><input className="tabla__texto" value={c.descripcion} onChange={(e) => guardarCupon({ codigo: c.codigo, descripcion: e.target.value })} aria-label={`Descripción de ${c.codigo}`} /></td>
+              <td><span className="switch"><input type="checkbox" role="switch" checked={c.activo} onChange={(e) => guardarCupon({ codigo: c.codigo, activo: e.target.checked })} aria-label={`${c.codigo} activo`} /><i aria-hidden="true" /></span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <form className="agregar" onSubmit={(e) => { e.preventDefault(); if (nuevo.codigo.trim()) { guardarCupon(nuevo); setNuevo({ ...nuevo, codigo: "", descripcion: "" }); } }}>
+        <input placeholder="CÓDIGO" value={nuevo.codigo} onChange={(e) => setNuevo({ ...nuevo, codigo: e.target.value.toUpperCase().replace(/s/g, "") })} />
+        <select value={nuevo.tipo} onChange={(e) => setNuevo({ ...nuevo, tipo: e.target.value })} aria-label="Tipo de cupón">
+          <option value="porcentaje">Porcentaje</option><option value="domicilio">Domicilio gratis</option>
+        </select>
+        {nuevo.tipo === "porcentaje" && <input type="number" min="1" max="90" value={nuevo.valor} onChange={(e) => setNuevo({ ...nuevo, valor: Number(e.target.value) })} aria-label="Porcentaje" />}
+        <input placeholder="Descripción para el cliente" value={nuevo.descripcion} onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} />
+        <button className="boton" type="submit">Crear cupón</button>
+      </form>
+      <p className="pista">Los cupones activos aparecen en la web del cliente y se aplican solo a domicilios.</p>
     </div>
   );
 }

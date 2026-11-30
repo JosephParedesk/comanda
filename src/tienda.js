@@ -9,30 +9,35 @@
 //   cuenta de domicilio: entrega = recibido → en_camino → entregado
 import { useSyncExternalStore } from "react";
 
-const CLAVE = "comanda-demo-v1";
+const CLAVE = "comanda-demo-v2";
 const MIN = 60_000;
 
+/** Foto de referencia de Unsplash (licencia libre). Un restaurante real sube las suyas desde el administrador. */
+export const foto = (id, ancho = 800) => `https://images.unsplash.com/${id}?w=${ancho}&q=70&auto=format&fit=crop`;
+
 const MENU = [
-  ["Entradas", "Empanadas (3)", "🥟", 8000, "De pipián, con ají de la casa."],
+  ["Hamburguesas", "Doble Fogón", "🍔", 29000, "Doble carne, doble queso cheddar, tomate, cebolla morada y lechuga en pan brioche.", "photo-1553979459-d2229ba7433b"],
+  ["Hamburguesas", "Hamburguesa de la casa", "🍔", 22000, "Carne de res, queso, tocineta y papas.", "photo-1568901346375-23c9450c58cd"],
+  ["Hamburguesas", "Criolla", "🍔", 25000, "Carne, chorizo, hogao, queso costeño y papas en canasta.", "photo-1594212699903-ec8a3eca50f5"],
+  ["Entradas", "Empanadas (3)", "🥟", 8000, "De pipián, con ají de la casa.", "photo-1548228586-171fb0887ac0"],
   ["Entradas", "Patacón con hogao", "🫓", 12000, "Patacón grande, hogao y queso costeño."],
   ["Entradas", "Arepa con queso", "🧀", 7000, "Arepa de maíz asada con quesito."],
   ["Platos fuertes", "Bandeja paisa", "🍛", 32000, "Fríjoles, arroz, chicharrón, carne molida, huevo, maduro y arepa."],
   ["Platos fuertes", "Ajiaco santafereño", "🍲", 26000, "Con pollo, mazorca, crema y alcaparras."],
   ["Platos fuertes", "Sancocho de gallina", "🥘", 24000, "Con yuca, papa, plátano y arroz aparte."],
-  ["Platos fuertes", "Churrasco", "🥩", 38000, "350 g a la parrilla, papa salada y chimichurri."],
-  ["Platos fuertes", "Hamburguesa de la casa", "🍔", 22000, "Carne de res, queso, tocineta y papas."],
+  ["Platos fuertes", "Churrasco", "🥩", 38000, "350 g a la parrilla, papa salada y chimichurri.", "photo-1432139555190-58524dae6a55"],
   ["Platos fuertes", "Mojarra frita", "🐟", 34000, "Con patacón, arroz con coco y ensalada."],
-  ["Bebidas", "Limonada de coco", "🥥", 9000, ""],
+  ["Bebidas", "Limonada de coco", "🥥", 9000, "Cremosa, con coco rallado.", "photo-1513558003720-343f3a99d97b"],
   ["Bebidas", "Jugo de mora", "🍹", 6000, "En agua o en leche."],
   ["Bebidas", "Gaseosa", "🥤", 4500, ""],
   ["Bebidas", "Cerveza", "🍺", 6500, ""],
   ["Postres", "Arroz con leche", "🍮", 7000, ""],
-  ["Postres", "Brownie con helado", "🍫", 11000, ""],
+  ["Postres", "Brownie con helado", "🍫", 11000, "Tibio, con helado de vainilla y arequipe.", "photo-1551024506-0bccd828d307"],
 ];
 
 function semilla() {
   const ahora = Date.now();
-  const menu = MENU.map(([categoria, nombre, icono, precio, descripcion], i) => ({ id: `p${i + 1}`, categoria, nombre, icono, precio, descripcion, agotado: false }));
+  const menu = MENU.map(([categoria, nombre, icono, precio, descripcion, fotoId], i) => ({ id: `p${i + 1}`, categoria, nombre, icono, precio, descripcion, agotado: false, foto: fotoId ? foto(fotoId, 600) : undefined }));
   const plato = (nombre) => menu.find((p) => p.nombre === nombre).id;
   const mesas = [2, 4, 4, 6, 2, 4, 8, 4].map((sillas, i) => ({ id: `m${i + 1}`, numero: i + 1, sillas, zona: i < 6 ? "Salón" : "Terraza" }));
   const usuarios = [
@@ -63,6 +68,11 @@ function semilla() {
   return {
     config: { nombre: "Fogón de la 10", meseroCelular: true, domicilios: true, costoDomicilio: 5000, cajaAntesDeCocina: false, propinaSugerida: 10 },
     menu, mesas, usuarios, cuentas, comandas, siguiente: 105,
+    cupones: [
+      { codigo: "BIENVENIDO15", tipo: "porcentaje", valor: 15, activo: true, descripcion: "15% de descuento en tu primer pedido" },
+      { codigo: "DOMIGRATIS", tipo: "domicilio", valor: 0, activo: true, descripcion: "El domicilio va por nuestra cuenta" },
+      { codigo: "MARTESBURGER", tipo: "porcentaje", valor: 25, activo: true, descripcion: "25% los martes en todo el pedido" },
+    ],
   };
 }
 
@@ -71,7 +81,11 @@ let estado = cargar();
 const oyentes = new Set();
 
 function cargar() {
-  try { return JSON.parse(localStorage.getItem(CLAVE)) ?? semilla(); } catch { return semilla(); }
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE));
+    // Lo guardado manda; lo que no existía cuando se guardó (por ejemplo los cupones) sale de la semilla.
+    return guardado ? { ...semilla(), ...guardado } : semilla();
+  } catch { return semilla(); }
 }
 function emitir() { oyentes.forEach((f) => f()); }
 function guardar(nuevo) {
@@ -106,9 +120,19 @@ export const comandasDe = (s, cuentaId) => s.comandas.filter((k) => k.cuentaId =
 export const cuentaAbiertaDeMesa = (s, mesaId) => s.cuentas.find((c) => c.mesaId === mesaId && !c.pagada);
 export const subtotal = (items) => items.reduce((a, i) => a + i.precio * i.cantidad, 0);
 
+export const paraRecoger = (cuenta) => cuenta.cliente?.modalidad === "recoger";
+/** Costo de envío de una cuenta: solo los domicilios que se llevan a casa lo pagan. */
+export const costoEnvio = (s, cuenta) => (cuenta.tipo === "domicilio" && !paraRecoger(cuenta) ? s.config.costoDomicilio : 0);
+
 export function totalCuenta(s, cuenta) {
   const platos = comandasDe(s, cuenta.id).reduce((a, k) => a + subtotal(k.items), 0);
-  return platos + (cuenta.tipo === "domicilio" ? s.config.costoDomicilio : 0);
+  return platos + costoEnvio(s, cuenta) - (cuenta.cupon?.descuento ?? 0);
+}
+
+/** Cómo se nombra una cuenta en cocina y caja. */
+export function nombreCuenta(s, cuenta) {
+  if (cuenta.tipo === "mesa") return `Mesa ${s.mesas.find((m) => m.id === cuenta.mesaId)?.numero ?? "?"}`;
+  return `${paraRecoger(cuenta) ? "Para recoger" : "Domicilio"} #${cuenta.numero}`;
 }
 
 export function estadoMesa(s, mesaId) {
@@ -146,13 +170,29 @@ export function enviarComanda({ mesaId, items, mesero }) {
   });
 }
 
+/** Cuánto descuenta un cupón sobre un pedido a domicilio, o por qué no aplica. */
+export function aplicarCupon(s, codigo, subtotalPlatos, modalidad = "domicilio") {
+  const cupon = s.cupones.find((c) => c.codigo === codigo.trim().toUpperCase());
+  if (!cupon) return { error: "Ese cupón no existe." };
+  if (!cupon.activo) return { error: "Ese cupón ya no está activo." };
+  if (cupon.tipo === "domicilio" && modalidad === "recoger") return { error: "Ese cupón es para domicilios; si recoges no pagas envío." };
+  const descuento = cupon.tipo === "domicilio" ? s.config.costoDomicilio : Math.round((subtotalPlatos * cupon.valor) / 100);
+  return { cupon, descuento };
+}
+
 /** El cliente pide desde su casa. Devuelve la cuenta para seguir el pedido. */
-export function crearDomicilio({ cliente, items }) {
+export function crearDomicilio({ cliente, items, codigoCupon }) {
   return cambiar((s) => {
     if (!s.config.domicilios) throw new Error("El local no está recibiendo domicilios ahora.");
     const cuenta = { id: id(), numero: s.siguiente++, tipo: "domicilio", abierta: Date.now(), entrega: "recibido", cliente };
+    if (codigoCupon) {
+      const platos = items.reduce((t, i) => t + plato(s, i.platoId).precio * i.cantidad, 0);
+      const { cupon, descuento, error } = aplicarCupon(s, codigoCupon, platos, cliente.modalidad);
+      if (error) throw new Error(error);
+      cuenta.cupon = { codigo: cupon.codigo, descuento };
+    }
     s.cuentas.push(cuenta);
-    nuevaComanda(s, cuenta.id, items, "Domicilio");
+    nuevaComanda(s, cuenta.id, items, cliente.modalidad === "recoger" ? "Para recoger" : "Domicilio");
     return cuenta.id;
   });
 }
@@ -225,3 +265,10 @@ export const guardarUsuario = (u) => cambiar((s) => {
   else s.usuarios.push({ ...u, id: id() });
 });
 export const quitarUsuario = (usuarioId) => cambiar((s) => { s.usuarios = s.usuarios.filter((u) => u.id !== usuarioId); });
+
+export const guardarCupon = (c) => cambiar((s) => {
+  const codigo = c.codigo.trim().toUpperCase();
+  const i = s.cupones.findIndex((x) => x.codigo === codigo);
+  if (i >= 0) s.cupones[i] = { ...s.cupones[i], ...c, codigo };
+  else s.cupones.push({ activo: true, ...c, codigo });
+});

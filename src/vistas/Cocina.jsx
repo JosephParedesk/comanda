@@ -1,6 +1,6 @@
 // La pantalla de cocina: comandas en tres columnas, la más vieja arriba.
 import { AnimatePresence, motion } from "motion/react";
-import { empezarComanda, minutosDesde, plato, terminarComanda, useTienda } from "../tienda.js";
+import { empezarComanda, minutosDesde, nombreCuenta, plato, terminarComanda, useTienda } from "../tienda.js";
 import { useReloj } from "../componentes.jsx";
 
 const COLUMNAS = [
@@ -14,8 +14,7 @@ export default function Cocina() {
   useReloj(15_000);
   const origen = (k) => {
     const c = s.cuentas.find((x) => x.id === k.cuentaId);
-    if (!c) return "";
-    return c.tipo === "domicilio" ? `Domicilio #${c.numero}` : `Mesa ${s.mesas.find((m) => m.id === c.mesaId)?.numero ?? "?"}`;
+    return c ? nombreCuenta(s, c) : "";
   };
 
   return (

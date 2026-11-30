@@ -8,12 +8,12 @@ Sistema para restaurantes: pedidos a domicilio, meseros con celular, estación d
 
 | Vista | Quién la usa | Qué hace |
 |---|---|---|
-| Cliente | El cliente desde su casa | Menú, carrito, datos de entrega y seguimiento del domicilio en vivo |
+| Cliente | El cliente desde su casa | Web del local: portada con foto, categorías, hamburguesa de la semana que se arma con el scroll, bebidas que giran, cupones, menú y carrito para recoger o a domicilio con seguimiento en vivo |
 | Mesero | Cada mesero en su celular | Entra con su PIN, elige la mesa, toma el pedido con notas y lo envía; recibe aviso cuando un plato está listo |
 | Estación | Un computador o tablet fijo | Plano de mesas (libre, ocupada, pidió la cuenta) con sus sillas y el pedido general de cada mesa |
 | Cocina | La pantalla de cocina | Comandas por tiempo de espera: en cola → preparando → listo |
 | Caja | Quien cobra | Aprueba pedidos si se configura, cobra con propina y medio de pago, divide la cuenta, despacha domicilios y muestra las ventas del día |
-| Administrador | El dueño | Prende o apaga los celulares de meseros, los domicilios y la aprobación en caja; edita menú, mesas y perfiles con PIN |
+| Administrador | El dueño | Prende o apaga los celulares de meseros, los domicilios y la aprobación en caja; edita menú, mesas, perfiles con PIN y cupones |
 
 Para mostrarla, abre dos vistas en pestañas distintas (por ejemplo Mesero y Cocina): los datos viven en `localStorage` y el evento `storage` sincroniza las pestañas, así que lo que envía el mesero aparece en cocina al instante.
 
@@ -32,4 +32,4 @@ npm run dev
 
 Con un backend real, `tienda.js` es la única pieza que cambia: las acciones pasan a ser llamadas a una API y la sincronización, un WebSocket.
 
-El restaurante «Fogón de la 10» y todos sus datos son ficticios.
+El restaurante «Fogón de la 10» y todos sus datos son ficticios. Las fotos son de referencia, de [Unsplash](https://unsplash.com) (licencia libre); un restaurante real sube las suyas.

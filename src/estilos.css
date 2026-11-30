@@ -91,9 +91,6 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .linea__nota { width: 100%; margin-top: 6px; min-height: 36px; font-size: .9rem; }
 
 /* ---------- Cliente ---------- */
-.cliente__portada { padding: 40px 32px; margin-bottom: 24px; border-radius: 22px; background: var(--vino) radial-gradient(circle at 85% 20%, rgb(242 193 78 / .35), transparent 45%); color: #fff; }
-.cliente__portada h1 { font-size: clamp(2.2rem, 1.4rem + 4vw, 4.5rem); }
-.cliente__portada p { max-width: 50ch; font-size: 1.1rem; margin: 0; }
 .cliente__cuerpo { display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
 .carrito { position: sticky; top: 76px; padding: 20px; background: var(--papel); border-radius: var(--r); box-shadow: var(--sombra); }
 .formulario { display: grid; gap: 12px; margin-top: 16px; }

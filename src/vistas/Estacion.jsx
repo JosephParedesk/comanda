@@ -54,7 +54,7 @@ export function Cuenta({ s, cuenta }) {
           </ul>
         </div>
       ))}
-      <p className="cuenta__total"><span>Total de la mesa</span><strong>{pesos(totalCuenta(s, cuenta))}</strong></p>
+      <p className="cuenta__total"><span>{cuenta.tipo === "mesa" ? "Total de la mesa" : "Total a cobrar"}</span><strong>{pesos(totalCuenta(s, cuenta))}</strong></p>
     </div>
   );
 }

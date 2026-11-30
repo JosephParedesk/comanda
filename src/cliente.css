@@ -1,0 +1,136 @@
+/* =========================================================
+   Web del cliente: portada a sangre y secciones a todo el ancho
+   ========================================================= */
+.vista--cliente { max-width: none; padding: 0 0 80px; }
+.vista--cliente:has(.seguimiento) { padding: 28px 16px 64px; }
+.cliente > section:not(.portada-cli):not(.bebidas):not(.destacado), .cliente__creditos { max-width: 1320px; margin-left: auto; margin-right: auto; padding-left: clamp(16px, 3vw, 40px); padding-right: clamp(16px, 3vw, 40px); }
+.cliente__cuerpo { padding-top: 72px; }
+.cliente__creditos { margin-top: 48px; color: var(--suave); font-size: .85rem; }
+
+/* Portada */
+.portada-cli { position: relative; height: calc(100svh - 56px); min-height: 520px; overflow: hidden; color: #fff; display: grid; align-items: center; }
+.portada-cli__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.portada-cli__velo { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(20 12 8 / .82) 0%, rgb(20 12 8 / .55) 45%, rgb(20 12 8 / .05) 80%); }
+.portada-cli__texto { position: relative; padding: 0 clamp(20px, 7vw, 120px); max-width: 860px; }
+.portada-cli__local { font: 600 1rem var(--texto); letter-spacing: .08em; text-transform: uppercase; color: var(--mostaza); margin-bottom: 14px; }
+.portada-cli h1 { font-size: clamp(2.8rem, 1.6rem + 5vw, 6rem); line-height: .98; margin-bottom: 32px; }
+.portada-cli__palabra { display: inline-block; overflow: hidden; vertical-align: top; margin-right: .22em; padding-bottom: .06em; }
+.portada-cli__palabra > span { display: inline-block; }
+.portada-cli__botones { display: flex; flex-wrap: wrap; gap: 14px; }
+.portada-cli__botones button { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 12px; background: #fff; color: var(--tinta); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.portada-cli__botones button svg { color: var(--vino); }
+.portada-cli__botones button:last-child { background: var(--mostaza); }
+.portada-cli__sello { position: absolute; right: clamp(20px, 6vw, 90px); bottom: clamp(60px, 12vh, 140px); width: 128px; height: 128px; border-radius: 50%; background: var(--vino); display: grid; place-content: center; text-align: center; box-shadow: 0 16px 40px rgb(0 0 0 / .35); }
+.portada-cli__sello strong { font: 800 2.8rem/1 var(--titulo); }
+.portada-cli__sello span { font-size: .8rem; font-weight: 600; max-width: 9ch; }
+.portada-cli__bajar { position: absolute; left: 50%; bottom: 20px; font-size: 1.6rem; opacity: .8; }
+
+/* Franja */
+.franja-cli { overflow: hidden; background: var(--vino); color: #fff; padding: 16px 0; }
+.franja-cli__pista { display: flex; width: max-content; font: 800 clamp(1.2rem, 1rem + 1vw, 1.8rem) var(--titulo); white-space: nowrap; }
+.franja-cli__pista span { display: inline-flex; align-items: center; }
+.franja-cli__pista i { width: 10px; height: 10px; border-radius: 50%; background: var(--mostaza); margin: 0 28px; }
+
+/* Secciones */
+.seccion-cli { padding-top: 88px; }
+.seccion-cli__titulo { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.4rem); margin-bottom: 12px; }
+.seccion-cli__bajada { color: var(--suave); font-size: 1.1rem; margin-bottom: 28px; }
+.categorias-cli { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.categoria-cli { position: relative; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 20px; overflow: hidden; cursor: pointer; background: var(--tinta); color: #fff; text-align: left; }
+.categoria-cli img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.categoria-cli::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgb(20 12 8 / .85)); }
+.categoria-cli__icono { position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; background: #3a2a22; }
+.categoria-cli__texto { position: absolute; left: 18px; bottom: 16px; z-index: 1; display: grid; }
+.categoria-cli__texto strong { font: 800 1.5rem/1.05 var(--titulo); }
+.categoria-cli__texto small { opacity: .8; }
+.categoria-cli__flecha { position: absolute; right: 18px; bottom: 18px; z-index: 1; width: 40px; height: 40px; border-radius: 50%; background: var(--mostaza); color: var(--tinta); display: grid; place-items: center; font-weight: 800; }
+
+/* Producto de la semana: la sección es alta para que el scroll arme la hamburguesa */
+.destacado { position: relative; height: 340vh; margin-top: 88px; background: var(--tinta); color: var(--crema); }
+.destacado__fijo { position: sticky; top: 56px; height: calc(100svh - 56px); display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 32px; padding: 0 clamp(20px, 6vw, 100px); overflow: hidden; }
+.destacado__etiqueta { color: var(--mostaza); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; margin-bottom: 10px; }
+.destacado h2 { font-size: clamp(2.6rem, 1.6rem + 4vw, 5.4rem); color: #fff; }
+.destacado__texto > p { max-width: 42ch; opacity: .85; font-size: 1.05rem; }
+.destacado__capas { list-style: none; padding: 0; margin: 20px 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+.destacado__capas li { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.destacado__check { width: 12px; height: 12px; border-radius: 50%; background: var(--mostaza); flex-shrink: 0; box-shadow: 0 0 0 4px rgb(242 193 78 / .25); }
+.destacado__compra { display: flex; align-items: center; gap: 20px; }
+.destacado__compra strong { font: 800 2.2rem var(--titulo); color: #fff; }
+.destacado__escena { position: relative; height: min(78vh, 640px); display: grid; place-items: center; }
+.destacado__luz { position: absolute; width: 80%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(242 193 78 / .45), transparent 65%); }
+.destacado__burger { position: relative; width: 100%; height: 100%; overflow: visible; }
+.destacado__precio { position: absolute; right: 6%; top: 10%; width: 120px; height: 120px; border-radius: 50%; background: var(--mostaza); color: var(--tinta); display: grid; place-content: center; text-align: center; }
+.destacado__precio small { font-weight: 600; }
+.destacado__precio strong { font: 800 1.5rem var(--titulo); }
+
+/* Bebidas: fondo de salpicaduras */
+.bebidas { position: relative; overflow: hidden; padding: 120px clamp(20px, 6vw, 100px); }
+.bebidas__fondo { position: absolute; inset: 0; pointer-events: none; }
+.bebidas__mancha { position: absolute; left: -5%; top: 50%; width: min(900px, 90vw); translate: 0 -50%; }
+.bebidas__gota { position: absolute; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: .35; }
+.bebidas__cuerpo { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; max-width: 1200px; margin: 0 auto; }
+.bebidas__vaso { position: relative; display: grid; place-items: center; }
+.bebidas__vaso svg { width: min(360px, 80%); overflow: visible; filter: drop-shadow(0 30px 30px rgb(0 0 0 / .18)); }
+.bebidas__explosion { position: absolute; left: 50%; top: 22%; }
+.bebidas__explosion i { position: absolute; width: 14px; height: 18px; border-radius: 50%; }
+.bebidas h2 { font-size: clamp(2.4rem, 1.5rem + 3.5vw, 4.6rem); }
+.bebidas__opciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
+.bebidas__opciones .chip[aria-checked="true"] { background: var(--tinta); color: var(--crema); border-color: var(--tinta); }
+.bebidas__detalle h3 { font-size: 1.8rem; }
+.bebidas__compra { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
+.bebidas__compra strong { font: 800 2rem var(--titulo); }
+
+/* Cupones: tickets con muescas y dos caras */
+.cupones-cli__lista { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.cupon-cli { position: relative; perspective: 1000px; }
+.cupon-cli__carta { position: relative; height: 220px; transform-style: preserve-3d; }
+.cupon-cli__cara {
+  position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 6px; padding: 24px 32px;
+  border: 0; border-radius: 18px; backface-visibility: hidden; text-align: left; font: inherit; color: inherit;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 14px, #000 15px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 14px, #000 15px) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, transparent 14px, #000 15px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 14px, #000 15px) right / 51% 100% no-repeat;
+}
+.cupon-cli__frente { background: var(--vino); color: #fff; cursor: pointer; }
+.cupon-cli:nth-child(2) .cupon-cli__frente { background: var(--tinta); }
+.cupon-cli:nth-child(3) .cupon-cli__frente { background: #c2410c; }
+.cupon-cli__frente strong { font: 800 3rem/1 var(--titulo); color: var(--mostaza); }
+.cupon-cli__frente em { font-style: normal; font-size: .85rem; opacity: .8; margin-top: 8px; }
+.cupon-cli__dorso { transform: rotateY(180deg); background: #fff6dc; justify-items: center; text-align: center; }
+.cupon-cli__dorso code { font: 800 1.8rem var(--titulo); letter-spacing: .04em; padding: 6px 14px; border: 2px dashed var(--vino); border-radius: 10px; color: var(--vino); }
+.confeti { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.confeti i { position: absolute; width: 10px; height: 14px; border-radius: 2px; }
+
+/* Menú con fotos */
+.plato__foto { width: 72px; aspect-ratio: 1; border-radius: 12px; object-fit: cover; }
+.plato:has(.plato__foto) { grid-template-columns: 72px 1fr auto; }
+
+/* Carrito */
+.modalidad { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; margin-bottom: 14px; border-radius: 999px; background: #f1eadf; }
+.modalidad button { position: relative; min-height: 40px; border: 0; background: none; border-radius: 999px; font-weight: 600; cursor: pointer; color: var(--suave); }
+.modalidad button[aria-checked="true"] { color: #fff; }
+.modalidad button:disabled { opacity: .4; cursor: not-allowed; }
+.modalidad button > span:last-child { position: relative; }
+.modalidad__fondo { position: absolute; inset: 0; border-radius: 999px; background: var(--vino); }
+.cupon-campo { display: flex; gap: 8px; }
+.cupon-campo input { flex: 1; min-width: 0; text-transform: uppercase; }
+.totales__descuento { color: var(--verde); font-weight: 600; }
+.formulario label { overflow: hidden; }
+.carrito-flotante { position: fixed; left: 50%; bottom: 18px; translate: -50% 0; z-index: 30; display: none; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--tinta); color: #fff; font-weight: 600; box-shadow: 0 12px 30px rgb(0 0 0 / .3); cursor: pointer; }
+
+@media (max-width: 980px) {
+  .destacado { height: 300vh; }
+  .destacado__fijo { grid-template-columns: 1fr; align-content: center; gap: 8px; }
+  .destacado__escena { order: -1; height: 42vh; }
+  .destacado__capas { display: none; }
+  .bebidas__cuerpo { grid-template-columns: 1fr; }
+  .carrito-flotante { display: inline-flex; }
+}
+@media (max-width: 640px) {
+  .portada-cli__velo { background: linear-gradient(0deg, rgb(20 12 8 / .9) 10%, rgb(20 12 8 / .35) 70%); }
+  .portada-cli { align-items: end; padding-bottom: 72px; }
+  .portada-cli__sello { width: 96px; height: 96px; top: 20px; bottom: auto; }
+  .portada-cli__sello strong { font-size: 2rem; }
+  .destacado h2 { font-size: 2.4rem; }
+  .destacado__texto > p { display: none; }
+  .bebidas { padding-top: 72px; padding-bottom: 72px; }
+}

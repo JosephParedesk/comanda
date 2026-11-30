@@ -4,9 +4,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { pesos, plato, subtotal } from "./tienda.js";
 
 /** El menú agrupado por categoría, con botón para agregar cada plato. */
-export function Menu({ menu, onAgregar, compacto = false }) {
+export function Menu({ menu, onAgregar, compacto = false, categoria, onCategoria }) {
   const categorias = [...new Set(menu.map((p) => p.categoria))];
-  const [cat, setCat] = useState(categorias[0]);
+  const [catLocal, setCatLocal] = useState(categorias[0]);
+  // La web del cliente controla la categoría desde afuera (las tarjetas de categorías la cambian).
+  const cat = categoria ?? catLocal;
+  const setCat = onCategoria ?? setCatLocal;
   return (
     <div className={`menu ${compacto ? "menu--compacto" : ""}`}>
       <div className="menu__categorias" role="tablist">
@@ -19,7 +22,9 @@ export function Menu({ menu, onAgregar, compacto = false }) {
           {menu.filter((p) => p.categoria === cat).map((p) => (
             <motion.li key={p.id} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
               className={`plato ${p.agotado ? "plato--agotado" : ""}`}>
-              <span className="plato__icono" aria-hidden="true">{p.icono}</span>
+              {p.foto && !compacto
+                ? <img className="plato__foto" src={p.foto} alt="" loading="lazy" />
+                : <span className="plato__icono" aria-hidden="true">{p.icono}</span>}
               <span className="plato__texto">
                 <strong>{p.nombre}</strong>
                 {!compacto && p.descripcion && <small>{p.descripcion}</small>}

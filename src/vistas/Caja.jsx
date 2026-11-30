@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  aprobarComanda, cobrar, comandasDe, despachar, etapaDomicilio, minutosDesde, pesos, plato, rechazarComanda, subtotal, totalCuenta, useTienda,
+  aprobarComanda, cobrar, comandasDe, costoEnvio, despachar, nombreCuenta, paraRecoger, etapaDomicilio, minutosDesde, pesos, plato, rechazarComanda, subtotal, totalCuenta, useTienda,
 } from "../tienda.js";
 import { Aviso, useReloj } from "../componentes.jsx";
 import { Cuenta } from "./Estacion.jsx";
@@ -17,7 +17,7 @@ export default function Caja() {
   const abiertas = s.cuentas.filter((c) => !c.pagada).sort((a, b) => (b.pidioCuenta ? 1 : 0) - (a.pidioCuenta ? 1 : 0) || a.abierta - b.abierta);
   const porAprobar = s.comandas.filter((k) => k.estado === "por_aprobar");
   const cuenta = abiertas.find((c) => c.id === elegida);
-  const nombre = (c) => (c.tipo === "domicilio" ? `Domicilio #${c.numero}` : `Mesa ${s.mesas.find((m) => m.id === c.mesaId)?.numero}`);
+  const nombre = (c) => nombreCuenta(s, c);
 
   return (
     <div className="caja">
@@ -49,7 +49,7 @@ export default function Caja() {
             <motion.li key={c.id} layout>
               <button type="button" className={`cuentas__item ${c.id === elegida ? "cuentas__item--elegida" : ""}`} onClick={() => setElegida(c.id)}>
                 <strong>{nombre(c)}</strong>
-                <span>{c.tipo === "domicilio" ? ETAPA[etapaDomicilio(s, c)] : c.pidioCuenta ? "Pidió la cuenta" : `Abierta hace ${minutosDesde(c.abierta)} min`}</span>
+                <span>{c.tipo === "domicilio" ? (paraRecoger(c) && etapaDomicilio(s, c) === "listo" ? "Listo, lo recogen" : ETAPA[etapaDomicilio(s, c)]) : c.pidioCuenta ? "Pidió la cuenta" : `Abierta hace ${minutosDesde(c.abierta)} min`}</span>
                 <b>{pesos(totalCuenta(s, c))}</b>
               </button>
             </motion.li>
@@ -78,6 +78,9 @@ function Cobro({ s, cuenta, titulo, onCobrada }) {
   const propina = conPropina ? Math.round((base * s.config.propinaSugerida) / 100 / 100) * 100 : 0;
   const total = base + propina;
   const etapa = cuenta.tipo === "domicilio" ? etapaDomicilio(s, cuenta) : null;
+  const recoger = paraRecoger(cuenta);
+  // Lo que se recoge en el local se cobra al entregarlo en el mostrador; lo que va a casa, cuando sale.
+  const sePuedeCobrar = esMesa || etapa === "en_camino" || (recoger && etapa === "listo");
   const pendientesCocina = comandasDe(s, cuenta.id).some((k) => k.estado !== "entregado" && k.estado !== "listo");
 
   return (
@@ -87,12 +90,13 @@ function Cobro({ s, cuenta, titulo, onCobrada }) {
         <p className="cobro__cliente">{cuenta.cliente.nombre} · {cuenta.cliente.telefono}<br />{cuenta.cliente.direccion}<br />Paga con {cuenta.cliente.pago}</p>
       )}
       <Cuenta s={s} cuenta={cuenta} />
-      {cuenta.tipo === "domicilio" && <p className="cuenta__total"><span>Incluye domicilio</span><span>{pesos(s.config.costoDomicilio)}</span></p>}
+      {costoEnvio(s, cuenta) > 0 && <p className="cuenta__total"><span>Incluye domicilio</span><span>{pesos(costoEnvio(s, cuenta))}</span></p>}
+      {cuenta.cupon && <p className="cuenta__total"><span>Incluye cupón {cuenta.cupon.codigo}</span><span>−{pesos(cuenta.cupon.descuento)}</span></p>}
 
-      {etapa === "listo" && <button className="boton boton--ancho" type="button" onClick={() => despachar(cuenta.id)}>Despachar con el domiciliario</button>}
-      {etapa && etapa !== "listo" && etapa !== "en_camino" && <p className="pista">Se cobra cuando el domicilio esté en camino.</p>}
+      {etapa === "listo" && !recoger && <button className="boton boton--ancho" type="button" onClick={() => despachar(cuenta.id)}>Despachar con el domiciliario</button>}
+      {etapa && !sePuedeCobrar && etapa !== "listo" && <p className="pista">{recoger ? "Se cobra cuando el pedido esté listo y lo recojan." : "Se cobra cuando el domicilio esté en camino."}</p>}
 
-      {(esMesa || etapa === "en_camino") && (
+      {sePuedeCobrar && (
         <>
           {esMesa && (
             <label className="interruptor">
@@ -118,7 +122,7 @@ function Cobro({ s, cuenta, titulo, onCobrada }) {
           {pendientesCocina && esMesa && <p className="pista">Ojo: esta mesa aún tiene platos en cocina.</p>}
           <motion.button className="boton boton--ancho" type="button" whileTap={{ scale: 0.97 }}
             onClick={() => { cobrar(cuenta.id, { metodo, propina }); onCobrada(); }}>
-            Cobrar {pesos(total)}{etapa === "en_camino" ? " y cerrar domicilio" : ""}
+            Cobrar {pesos(total)}{etapa === "en_camino" ? " y cerrar domicilio" : recoger ? " y entregar" : ""}
           </motion.button>
         </>
       )}
