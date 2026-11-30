@@ -8,6 +8,7 @@
 //   comanda.estado: por_aprobar → pendiente → preparando → listo → entregado
 //   cuenta de domicilio: entrega = recibido → en_camino → entregado
 import { useSyncExternalStore } from "react";
+import * as servidor from "./servidor.js";
 
 const CLAVE = "comanda-demo-v2";
 const MIN = 60_000;
@@ -99,9 +100,26 @@ window.addEventListener("storage", (e) => {
   emitir();
 });
 
+// Con servidor y una sala viva, las pantallas leen la sala del servidor; si no, la del navegador.
+const actual = () => servidor.estadoRemoto() ?? estado;
+servidor.iniciar(emitir);
+
 export function useTienda() {
-  return useSyncExternalStore((f) => { oyentes.add(f); return () => oyentes.delete(f); }, () => estado);
+  return useSyncExternalStore((f) => { oyentes.add(f); return () => oyentes.delete(f); }, actual);
 }
+
+let conexionVista = servidor.estadoConexion();
+/** Cómo va la conexión con el servidor: local, conectando, despertando, en_vivo, reconectando, sin_servidor. */
+export function useConexion() {
+  return useSyncExternalStore((f) => { oyentes.add(f); return () => oyentes.delete(f); }, () => {
+    const c = servidor.estadoConexion();
+    if (c.estado !== conexionVista.estado || c.sala !== conexionVista.sala) conexionVista = c;
+    return conexionVista;
+  });
+}
+
+/** Si hay sala en el servidor, la acción va allá; si no, se resuelve aquí mismo en el navegador. */
+const segun = (remota, local) => (...args) => (servidor.enVivo() ? remota(...args) : local(...args));
 
 /** Aplica un cambio sobre una copia y la guarda; las demás pestañas se enteran solas. */
 function cambiar(fn) {
@@ -111,7 +129,7 @@ function cambiar(fn) {
   return resultado;
 }
 
-export const reiniciar = () => guardar(semilla());
+export const reiniciar = segun(servidor.reiniciar, () => guardar(semilla()));
 const id = () => Math.random().toString(36).slice(2, 9);
 
 /* ---------- Lecturas ---------- */
@@ -157,7 +175,7 @@ export const pesos = (n) => "$" + Math.round(n).toLocaleString("es-CO");
 /* ---------- Acciones ---------- */
 
 /** El mesero (celular o estación) envía platos de una mesa. Abre la cuenta si la mesa estaba libre. */
-export function enviarComanda({ mesaId, items, mesero }) {
+function enviarComandaLocal({ mesaId, items, mesero }) {
   return cambiar((s) => {
     let cuenta = cuentaAbiertaDeMesa(s, mesaId);
     if (!cuenta) {
@@ -170,6 +188,8 @@ export function enviarComanda({ mesaId, items, mesero }) {
   });
 }
 
+export const enviarComanda = segun(servidor.enviarComanda, enviarComandaLocal);
+
 /** Cuánto descuenta un cupón sobre un pedido a domicilio, o por qué no aplica. */
 export function aplicarCupon(s, codigo, subtotalPlatos, modalidad = "domicilio") {
   const cupon = s.cupones.find((c) => c.codigo === codigo.trim().toUpperCase());
@@ -181,7 +201,7 @@ export function aplicarCupon(s, codigo, subtotalPlatos, modalidad = "domicilio")
 }
 
 /** El cliente pide desde su casa. Devuelve la cuenta para seguir el pedido. */
-export function crearDomicilio({ cliente, items, codigoCupon }) {
+function crearDomicilioLocal({ cliente, items, codigoCupon }) {
   return cambiar((s) => {
     if (!s.config.domicilios) throw new Error("El local no está recibiendo domicilios ahora.");
     const cuenta = { id: id(), numero: s.siguiente++, tipo: "domicilio", abierta: Date.now(), entrega: "recibido", cliente };
@@ -196,6 +216,8 @@ export function crearDomicilio({ cliente, items, codigoCupon }) {
     return cuenta.id;
   });
 }
+
+export const crearDomicilio = segun(servidor.crearDomicilio, crearDomicilioLocal);
 
 function nuevaComanda(s, cuentaId, items, mesero) {
   const estadoInicial = s.config.cajaAntesDeCocina ? "por_aprobar" : "pendiente";
@@ -213,62 +235,62 @@ function ponerEstado(s, comandaId, nuevo) {
   if (nuevo === "listo") k.lista = Date.now();
 }
 
-export const aprobarComanda = (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "pendiente"));
-export const rechazarComanda = (comandaId) => cambiar((s) => {
+export const aprobarComanda = segun((id) => servidor.moverComanda(id, "aprobar"), (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "pendiente")));
+export const rechazarComanda = segun((id) => servidor.moverComanda(id, "rechazar"), (comandaId) => cambiar((s) => {
   const k = s.comandas.find((x) => x.id === comandaId);
   s.comandas = s.comandas.filter((x) => x.id !== comandaId);
   // Si la cuenta se quedó sin pedidos (un domicilio rechazado), se cierra.
   if (k && !s.comandas.some((x) => x.cuentaId === k.cuentaId)) s.cuentas = s.cuentas.filter((c) => c.id !== k.cuentaId);
-});
-export const empezarComanda = (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "preparando"));
-export const terminarComanda = (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "listo"));
-export const entregarComanda = (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "entregado"));
+}));
+export const empezarComanda = segun((id) => servidor.moverComanda(id, "empezar"), (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "preparando")));
+export const terminarComanda = segun((id) => servidor.moverComanda(id, "terminar"), (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "listo")));
+export const entregarComanda = segun((id) => servidor.moverComanda(id, "entregar"), (comandaId) => cambiar((s) => ponerEstado(s, comandaId, "entregado")));
 
-export const pedirCuenta = (cuentaId) => cambiar((s) => { s.cuentas.find((c) => c.id === cuentaId).pidioCuenta = true; });
+export const pedirCuenta = segun(servidor.pedirCuenta, (cuentaId) => cambiar((s) => { s.cuentas.find((c) => c.id === cuentaId).pidioCuenta = true; }));
 
-export const despachar = (cuentaId) => cambiar((s) => {
+export const despachar = segun(servidor.despachar, (cuentaId) => cambiar((s) => {
   const c = s.cuentas.find((x) => x.id === cuentaId);
   c.entrega = "en_camino";
   comandasDe(s, cuentaId).forEach((k) => ponerEstado(s, k.id, "entregado"));
-});
+}));
 
 /** Cobra la cuenta: libera la mesa o cierra el domicilio. */
-export const cobrar = (cuentaId, { metodo, propina }) => cambiar((s) => {
+export const cobrar = segun(servidor.cobrar, (cuentaId, { metodo, propina }) => cambiar((s) => {
   const c = s.cuentas.find((x) => x.id === cuentaId);
   c.pagada = { en: Date.now(), metodo, propina, total: totalCuenta(s, c) + propina };
   if (c.tipo === "domicilio") c.entrega = "entregado";
-});
+}));
 
 /* ---------- Administración ---------- */
-export const cambiarConfig = (campo, valor) => cambiar((s) => { s.config[campo] = valor; });
+export const cambiarConfig = segun(servidor.cambiarConfig, (campo, valor) => cambiar((s) => { s.config[campo] = valor; }));
 
-export const guardarPlato = (p) => cambiar((s) => {
+export const guardarPlato = segun(servidor.guardarPlato, (p) => cambiar((s) => {
   const i = s.menu.findIndex((x) => x.id === p.id);
   if (i >= 0) s.menu[i] = { ...s.menu[i], ...p };
   else s.menu.push({ agotado: false, descripcion: "", icono: "🍽️", ...p, id: id() });
-});
-export const quitarPlato = (platoId) => cambiar((s) => { s.menu = s.menu.filter((p) => p.id !== platoId); });
+}));
+export const quitarPlato = segun(servidor.quitarPlato, (platoId) => cambiar((s) => { s.menu = s.menu.filter((p) => p.id !== platoId); }));
 
-export const guardarMesa = (m) => cambiar((s) => {
+export const guardarMesa = segun(servidor.guardarMesa, (m) => cambiar((s) => {
   const i = s.mesas.findIndex((x) => x.id === m.id);
   if (i >= 0) s.mesas[i] = { ...s.mesas[i], ...m };
   else s.mesas.push({ zona: "Salón", sillas: 4, ...m, id: id(), numero: Math.max(0, ...s.mesas.map((x) => x.numero)) + 1 });
-});
-export const quitarMesa = (mesaId) => cambiar((s) => {
+}));
+export const quitarMesa = segun(servidor.quitarMesa, (mesaId) => cambiar((s) => {
   if (cuentaAbiertaDeMesa(s, mesaId)) throw new Error("La mesa tiene una cuenta abierta.");
   s.mesas = s.mesas.filter((m) => m.id !== mesaId);
-});
+}));
 
-export const guardarUsuario = (u) => cambiar((s) => {
+export const guardarUsuario = segun(servidor.guardarUsuario, (u) => cambiar((s) => {
   const i = s.usuarios.findIndex((x) => x.id === u.id);
   if (i >= 0) s.usuarios[i] = { ...s.usuarios[i], ...u };
   else s.usuarios.push({ ...u, id: id() });
-});
-export const quitarUsuario = (usuarioId) => cambiar((s) => { s.usuarios = s.usuarios.filter((u) => u.id !== usuarioId); });
+}));
+export const quitarUsuario = segun(servidor.quitarUsuario, (usuarioId) => cambiar((s) => { s.usuarios = s.usuarios.filter((u) => u.id !== usuarioId); }));
 
-export const guardarCupon = (c) => cambiar((s) => {
+export const guardarCupon = segun(servidor.guardarCupon, (c) => cambiar((s) => {
   const codigo = c.codigo.trim().toUpperCase();
   const i = s.cupones.findIndex((x) => x.codigo === codigo);
   if (i >= 0) s.cupones[i] = { ...s.cupones[i], ...c, codigo };
   else s.cupones.push({ activo: true, ...c, codigo });
-});
+}));

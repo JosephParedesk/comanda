@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react";
 import App from "./App.jsx";
 import "./estilos.css";
 import "./cliente.css";
+import "./sala.css";
 
 createRoot(document.getElementById("raiz")).render(
   <StrictMode>

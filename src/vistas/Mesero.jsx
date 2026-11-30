@@ -48,7 +48,7 @@ export default function Mesero() {
                 <strong>Mesa {mesa.numero} · {mesa.sillas} sillas</strong>
               </div>
               {cuenta && <details className="telefono__cuenta"><summary>Lo que ya pidió la mesa</summary><Cuenta s={s} cuenta={cuenta} /></details>}
-              <TomarPedido s={s} mesaId={mesa.id} mesero={mesero.nombre} compacto onEnviado={() => { setMesaId(null); setEnviado(true); }} />
+              <TomarPedido s={s} mesaId={mesa.id} mesero={mesero.nombre} usuarioId={mesero.id} compacto onEnviado={() => { setMesaId(null); setEnviado(true); }} />
             </motion.div>
           )}
         </AnimatePresence>

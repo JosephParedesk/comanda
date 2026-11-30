@@ -1,0 +1,30 @@
+/* Conexión con el servidor: indicador de la barra, ventana para compartir la sala y avisos. */
+.indicador { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid rgb(255 255 255 / .25); border-radius: 999px; background: transparent; color: var(--crema); font-weight: 600; font-size: .85rem; cursor: pointer; white-space: nowrap; }
+.indicador:hover { background: rgb(255 255 255 / .08); }
+.indicador code { font: 700 .8rem var(--texto); letter-spacing: .08em; padding: 2px 6px; border-radius: 6px; background: rgb(255 255 255 / .12); }
+.indicador__punto { width: 9px; height: 9px; border-radius: 50%; background: var(--mostaza); }
+.indicador--en_vivo .indicador__punto { background: #4ade80; }
+.indicador--sin_servidor .indicador__punto { background: var(--rojo); }
+
+.ventana-fondo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(20 12 8 / .55); }
+.ventana { position: relative; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 28px; border-radius: 20px; background: var(--papel); box-shadow: 0 30px 80px rgb(0 0 0 / .3); }
+.ventana__cerrar { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #f1eadf; font-size: 1.4rem; cursor: pointer; }
+
+.compartir { display: grid; gap: 14px; }
+.compartir__qr { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; }
+.compartir__qr svg { display: block; width: 180px; height: 180px; border-radius: 12px; }
+.compartir__vistas { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.compartir__vistas .chip[aria-checked="true"] { background: var(--tinta); color: var(--crema); border-color: var(--tinta); }
+.compartir__enlace { font-size: .85rem; overflow-wrap: anywhere; }
+.compartir__otra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--linea); }
+.compartir__otra input { width: 170px; text-transform: uppercase; letter-spacing: .1em; }
+.inicio__como--servidor { max-width: 760px; }
+
+.avisos { position: fixed; left: 50%; bottom: 84px; translate: -50% 0; z-index: 60; display: grid; gap: 8px; pointer-events: none; width: min(440px, calc(100% - 32px)); }
+.avisos__uno { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--tinta); color: #fff; font-weight: 500; box-shadow: 0 12px 30px rgb(0 0 0 / .3); }
+
+@media (max-width: 640px) {
+  .compartir__qr { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .compartir__vistas { justify-content: center; }
+  .indicador span:not(.indicador__punto) { display: none; }
+}

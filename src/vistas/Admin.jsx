@@ -133,7 +133,7 @@ function MesasAdmin({ s }) {
               <select value={m.zona} onChange={(e) => guardarMesa({ id: m.id, zona: e.target.value })} aria-label="Zona">
                 <option>Salón</option><option>Terraza</option><option>Segundo piso</option>
               </select>
-              <button type="button" className="enlace" onClick={() => { try { quitarMesa(m.id); setError(""); } catch (e) { setError(`Mesa ${m.numero}: ${e.message}`); } }}>Quitar</button>
+              <button type="button" className="enlace" onClick={async () => { try { await quitarMesa(m.id); setError(""); } catch (e) { setError(`Mesa ${m.numero}: ${e.message}`); } }}>Quitar</button>
             </motion.li>
           ))}
         </AnimatePresence>

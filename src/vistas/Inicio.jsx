@@ -2,6 +2,8 @@
 import { motion } from "motion/react";
 import { VISTAS } from "../App.jsx";
 import { estadoMesa, useTienda } from "../tienda.js";
+import { hayServidor } from "../servidor.js";
+import { CompartirSala } from "../Sala.jsx";
 
 export default function Inicio() {
   const s = useTienda();
@@ -25,10 +27,18 @@ export default function Inicio() {
         </motion.ul>
       </section>
 
-      <section className="inicio__como">
-        <h2>Cómo probarla</h2>
-        <p>Abre dos vistas en pestañas distintas, por ejemplo <a href="#/mesero" target="_blank">Mesero</a> y <a href="#/cocina" target="_blank">Cocina</a>, y ponlas lado a lado. Lo que envíe el mesero llega a cocina en el momento. Los datos son de ejemplo y se guardan solo en este navegador.</p>
-      </section>
+      {hayServidor ? (
+        <section className="inicio__como inicio__como--servidor">
+          <h2>Pruébala con tu celular</h2>
+          <p>Tienes tu propio restaurante de prueba en el servidor. Escanea el código con el celular, entra como mesero (Ana, PIN 1111) y envía un pedido: aparece al instante en la <a href="#/cocina">cocina</a> de este computador. La sala se borra sola en 24 horas.</p>
+          <CompartirSala />
+        </section>
+      ) : (
+        <section className="inicio__como">
+          <h2>Cómo probarla</h2>
+          <p>Abre dos vistas en pestañas distintas, por ejemplo <a href="#/mesero" target="_blank">Mesero</a> y <a href="#/cocina" target="_blank">Cocina</a>, y ponlas lado a lado. Lo que envíe el mesero llega a cocina en el momento. Los datos son de ejemplo y se guardan solo en este navegador.</p>
+        </section>
+      )}
 
       <motion.ul className="inicio__vistas" initial="o" whileInView="v" viewport={{ once: true }} transition={{ staggerChildren: 0.07 }}>
         {VISTAS.map((v, i) => (

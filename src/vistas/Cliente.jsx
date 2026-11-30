@@ -44,12 +44,14 @@ function Pedir({ s, onPedido }) {
   const usarCupon = (codigo) => { setCupon(codigo); setCuponAplicado(codigo); setError(""); };
   const elegirModalidad = (m) => { setModalidad(m); irA("menu"); };
 
-  const enviar = (e) => {
+  const [enviando, setEnviando] = useState(false);
+  const enviar = async (e) => {
     e.preventDefault();
     if (resultadoCupon?.error) { setError(resultadoCupon.error); return; }
+    setEnviando(true);
     try {
-      onPedido(crearDomicilio({ cliente: { ...datos, modalidad, direccion: domicilio ? datos.direccion : "" }, items: pedido.lineas, codigoCupon: cuponAplicado || undefined }));
-    } catch (err) { setError(err.message); }
+      onPedido(await crearDomicilio({ cliente: { ...datos, modalidad, direccion: domicilio ? datos.direccion : "" }, items: pedido.lineas, codigoCupon: cuponAplicado || undefined }));
+    } catch (err) { setError(err.message); } finally { setEnviando(false); }
   };
 
   return (
@@ -116,7 +118,7 @@ function Pedir({ s, onPedido }) {
                 ))}
               </fieldset>
               {error && <p className="error">{error}</p>}
-              <motion.button className="boton" type="submit" whileTap={{ scale: 0.97 }}>{domicilio ? "Pedir a domicilio" : "Pedir para recoger"}</motion.button>
+              <motion.button className="boton" type="submit" whileTap={{ scale: 0.97 }} disabled={enviando}>{enviando ? "Enviando…" : domicilio ? "Pedir a domicilio" : "Pedir para recoger"}</motion.button>
             </form>
           )}
         </aside>

@@ -82,16 +82,28 @@ export function Listos({ s }) {
 }
 
 /** Agregar platos a una mesa: menú + líneas + enviar. */
-export function TomarPedido({ s, mesaId, mesero, compacto, onEnviado }) {
+export function TomarPedido({ s, mesaId, mesero, usuarioId, compacto, onEnviado }) {
   const pedido = usePedido();
-  const enviar = () => { enviarComanda({ mesaId, items: pedido.lineas, mesero }); pedido.vaciar(); onEnviado?.(); };
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState("");
+  // Si el servidor rechaza el pedido (un plato se agotó, se cayó la señal), los platos no se pierden.
+  const enviar = async () => {
+    setEnviando(true);
+    setError("");
+    try {
+      await enviarComanda({ mesaId, items: pedido.lineas, mesero, usuarioId });
+      pedido.vaciar();
+      onEnviado?.();
+    } catch (e) { setError(e.message); } finally { setEnviando(false); }
+  };
   return (
     <div className="tomar">
       <Menu menu={s.menu} onAgregar={pedido.agregar} compacto={compacto} />
       <Lineas s={s} pedido={pedido} />
+      {error && <p className="error">{error}</p>}
       {pedido.lineas.length > 0 && (
-        <motion.button className="boton boton--ancho" type="button" onClick={enviar} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.97 }}>
-          Enviar a {s.config.cajaAntesDeCocina ? "caja" : "cocina"} · {pesos(totalLineas(s, pedido.lineas))}
+        <motion.button className="boton boton--ancho" type="button" onClick={enviar} disabled={enviando} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.97 }}>
+          {enviando ? "Enviando…" : `Enviar a ${s.config.cajaAntesDeCocina ? "caja" : "cocina"}`} · {pesos(totalLineas(s, pedido.lineas))}
         </motion.button>
       )}
     </div>
