@@ -1,0 +1,35 @@
+# Comanda
+
+Sistema para restaurantes: pedidos a domicilio, meseros con celular, estación de mesas, pantalla de cocina, caja y administración. Esta es la versión de demostración: corre entera en el navegador, sin servidor.
+
+**Demo:** https://comanda-joseph.vercel.app
+
+## Las vistas
+
+| Vista | Quién la usa | Qué hace |
+|---|---|---|
+| Cliente | El cliente desde su casa | Menú, carrito, datos de entrega y seguimiento del domicilio en vivo |
+| Mesero | Cada mesero en su celular | Entra con su PIN, elige la mesa, toma el pedido con notas y lo envía; recibe aviso cuando un plato está listo |
+| Estación | Un computador o tablet fijo | Plano de mesas (libre, ocupada, pidió la cuenta) con sus sillas y el pedido general de cada mesa |
+| Cocina | La pantalla de cocina | Comandas por tiempo de espera: en cola → preparando → listo |
+| Caja | Quien cobra | Aprueba pedidos si se configura, cobra con propina y medio de pago, divide la cuenta, despacha domicilios y muestra las ventas del día |
+| Administrador | El dueño | Prende o apaga los celulares de meseros, los domicilios y la aprobación en caja; edita menú, mesas y perfiles con PIN |
+
+Para mostrarla, abre dos vistas en pestañas distintas (por ejemplo Mesero y Cocina): los datos viven en `localStorage` y el evento `storage` sincroniza las pestañas, así que lo que envía el mesero aparece en cocina al instante.
+
+## Correr en local
+
+```bash
+npm install
+npm run dev
+```
+
+## Código
+
+- `src/tienda.js`: los datos, las reglas (cuentas, comandas y sus estados) y la sincronización entre pestañas.
+- `src/vistas/`: una vista por perfil.
+- `src/componentes.jsx`: el menú, las líneas del pedido y piezas compartidas.
+
+Con un backend real, `tienda.js` es la única pieza que cambia: las acciones pasan a ser llamadas a una API y la sincronización, un WebSocket.
+
+El restaurante «Fogón de la 10» y todos sus datos son ficticios.
