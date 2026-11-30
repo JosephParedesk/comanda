@@ -169,13 +169,16 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .cocina__columna { min-height: 70vh; padding: 14px; border-radius: 18px; background: #f1eadf; display: grid; gap: 12px; align-content: start; }
 .cocina__columna--preparando { background: #f9e4e7; }
 .cocina__columna--listo { background: #e4f2e8; }
-.ticket { padding: 14px; background: var(--papel); border-radius: 12px; box-shadow: var(--sombra); border-top: 6px solid var(--linea); }
-.ticket--atento { border-top-color: var(--mostaza); }
-.ticket--tarde { border-top-color: var(--rojo); }
+.ticket { padding: 14px; background: var(--papel); border-radius: 12px; box-shadow: var(--sombra); }
+.ticket header span { padding: 2px 10px; border-radius: 999px; background: #eee8de; }
+.ticket--atento { background: #fffaeb; }
+.ticket--atento header span { background: var(--mostaza); }
+.ticket--tarde { background: #fdf0ee; }
+.ticket--tarde header span { background: var(--rojo); }
 .ticket header, .ticket footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ticket header strong { font: 800 1.15rem var(--titulo); }
 .ticket header span { font-weight: 700; }
-.ticket--tarde header span { color: var(--rojo); }
+.ticket--tarde header span { color: #fff; }
 .ticket ul { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 6px; font-size: 1.05rem; }
 .ticket em { display: block; font-style: normal; font-size: .85rem; color: var(--vino); font-weight: 600; }
 .ticket footer small { color: var(--suave); }
@@ -241,7 +244,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .inicio__vivo { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 28px; }
 .inicio__vivo li { display: grid; color: var(--suave); }
 .inicio__vivo strong { font: 800 2.6rem/1 var(--titulo); color: var(--vino); }
-.inicio__como { max-width: 70ch; padding: 18px 22px; margin: 24px 0; border-left: 4px solid var(--mostaza); background: var(--papel); border-radius: 0 12px 12px 0; }
+.inicio__como { max-width: 70ch; padding: 18px 22px; margin: 24px 0; background: #fbefd2; border-radius: 12px; }
 .inicio__vistas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .inicio__vistas li { display: grid; gap: 6px; }
 .tarjeta { display: grid; gap: 6px; min-height: 160px; padding: 22px; border-radius: 18px; background: var(--papel); box-shadow: var(--sombra); color: var(--tinta); text-decoration: none; align-content: end; }
