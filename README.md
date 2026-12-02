@@ -30,6 +30,12 @@ npm run dev
 - `src/vistas/`: una vista por perfil.
 - `src/componentes.jsx`: el menú, las líneas del pedido y piezas compartidas.
 
-Con un backend real, `tienda.js` es la única pieza que cambia: las acciones pasan a ser llamadas a una API y la sincronización, un WebSocket.
+## Con servidor en tiempo real
+
+Si se compila con `VITE_API_URL`, la web usa [comanda-backend](https://github.com/JosephParedesk/comanda-backend) (Spring Boot, PostgreSQL y WebSocket): cada visitante recibe su propia sala, la barra muestra si está «En vivo» y un código QR abre la misma sala en el celular, así el mesero pide desde su teléfono y el pedido aparece al instante en la cocina del computador. `src/servidor.js` es la conexión y `tienda.js` decide: con sala en el servidor, las acciones van allá; sin servidor (o si no responde) sigue la demo en el navegador.
+
+```bash
+VITE_API_URL=http://localhost:8080 npm run dev
+```
 
 El restaurante «Fogón de la 10» y todos sus datos son ficticios. Las fotos son de referencia, de [Unsplash](https://unsplash.com) (licencia libre); un restaurante real sube las suyas.
